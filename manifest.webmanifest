@@ -1,0 +1,17 @@
+{
+  "name": "復古霓虹撞球館：真實下塞 8 號球＆花式一桿清台",
+  "short_name": "霓虹撞球館",
+  "description": "真實 8 子步剛體碰撞＋母球推桿／拉桿／左右塞！支援單人 AI 對戰、雙人同機 PK、8 大花式解球挑戰與專屬球桿收藏架。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b111e",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./assets/icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <title>復古霓虹撞球館：真實下塞 8 號球＆花式一桿清台</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.jpg" />
+  <link rel="apple-touch-icon" href="./assets/icon.jpg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-stack">
+      <div class="hud-top">
+        <div class="brand">
+          <img src="./assets/icon.jpg" alt="霓虹撞球館" class="brand-icon" />
+          <div>
+            <h1>復古霓虹撞球館</h1>
+            <p class="subtitle">真實下塞 8 號球 × 雙人 PK × 花式清台挑戰</p>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-pill"><span>🏆 累計勝場</span><strong id="wins-count">0 勝</strong></div>
+          <div class="stat-pill gold-pill"><span>⭐ 花式通關</span><strong id="trick-progress">0 / 8</strong></div>
+          <button id="btn-mute" class="hud-btn" type="button" aria-label="音效開關">🔊</button>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" id="mode-tabs" aria-label="遊戲模式">
+        <button class="mode-btn active" data-mode="ai" type="button">🤖 8 號球 AI</button>
+        <button class="mode-btn" data-mode="pvp" type="button">👥 雙人 PK</button>
+        <button class="mode-btn" data-mode="trick" type="button">⭐ 花式 8 關</button>
+      </nav>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Pool Table & Precision Controls -->
+      <section class="table-panel">
+        <!-- Match Status Strip -->
+        <div class="status-strip">
+          <div class="turn-badge" id="turn-badge">🎱 1P 回合</div>
+          <div class="suit-info" id="suit-info">開放球桌 • 先進球決定花色</div>
+          <button id="btn-reset-table" class="mini-reset" type="button">🔄 重擺</button>
+        </div>
+
+        <!-- Trick Level Selector (shown in trick mode) -->
+        <div id="trick-bar" class="trick-bar" hidden>
+          <span id="trick-title">第 1 關</span>
+          <div class="trick-nav">
+            <button id="btn-prev-lv" class="tiny-btn" type="button">◀ 上關</button>
+            <strong id="trick-shots">剩餘 3 桿</strong>
+            <button id="btn-next-lv" class="tiny-btn" type="button">下關 ▶</button>
+          </div>
+        </div>
+
+        <!-- Pool Table Canvas -->
+        <div class="canvas-wrap">
+          <canvas id="pool-canvas" width="760" height="440" aria-label="8號球撞球桌"></canvas>
+        </div>
+
+        <!-- Tactile Shot Power + Spin Control Bar -->
+        <div class="shot-deck">
+          <div class="power-box">
+            <div class="power-head">
+              <span>💪 出桿力道</span>
+              <strong id="power-pct">68%</strong>
+            </div>
+            <input id="power-slider" type="range" min="15" max="100" value="68" aria-label="出桿力道" />
+            <div class="fine-row">
+              <button id="btn-angle-left" class="tiny-btn" type="button">↺ 左調</button>
+              <button id="btn-angle-right" class="tiny-btn" type="button">右調 ↻</button>
+            </div>
+          </div>
+
+          <button id="btn-shoot" class="shoot-btn" type="button">
+            <span>🎱 出桿擊球！</span>
+            <small>點球桌瞄準，或直接拖曳拉桿放開</small>
+          </button>
+
+          <!-- Interactive Cue Ball Spin Pad (下塞盤) -->
+          <div class="spin-box">
+            <div class="spin-head">
+              <span>🎯 母球下塞</span>
+              <button id="btn-spin-reset" class="spin-reset-btn" type="button">歸中</button>
+            </div>
+            <div class="spin-wrap">
+              <button id="spin-pad" class="spin-pad" type="button" title="點擊設定推桿／拉桿／左右塞">
+                <span class="spin-cross-h"></span>
+                <span class="spin-cross-v"></span>
+                <span id="spin-dot" class="spin-dot"></span>
+              </button>
+              <div id="spin-label" class="spin-label">正中定桿</div>
+            </div>
+          </div>
+        </div>
+
+        <p id="event-bar" class="event-bar">🎱 提示：點擊或拖曳球桌就能瞄準目標球，拉動「出桿力道」按「🎱 出桿擊球！」</p>
+      </section>
+
+      <!-- Right: Always-Visible Cue Rack & Remaining Balls Tracker -->
+      <aside class="rack-panel">
+        <div class="rack-head">
+          <div>
+            <h2>🏆 專屬球桿收藏架</h2>
+            <p class="rack-sub">贏球或花式通關自動解鎖帥氣球桿！</p>
+          </div>
+        </div>
+
+        <div id="cue-rack" class="cue-rack"></div>
+
+        <div class="balls-tracker">
+          <h3>🎱 檯面剩餘球數</h3>
+          <div id="balls-tray" class="balls-tray"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Match Over / Level Clear Modal -->
+  <div id="over-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div id="over-badge" class="modal-badge">🏆 勝利！</div>
+      <h2 id="over-title">漂亮清台！</h2>
+      <p id="over-desc" class="over-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-over-next" class="modal-btn gold-btn" type="button" hidden>⭐ 挑戰下一關！</button>
+        <button id="btn-over-retry" class="modal-btn primary-btn" type="button">🎱 再來一局！</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
